@@ -1,98 +1,266 @@
+
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
-    <title>Janela Flutuante Externa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Nexus</title>
+
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #080812;
+            font-family: Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #121417;
+            min-height: 100vh;
             color: white;
+        }
+
+        .calculadora {
+            width: 320px;
+            padding: 20px;
+            background: #151525;
+            border: 1px solid #29294a;
+            border-radius: 20px;
+            box-shadow: 0 0 30px #5839a533;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #a78bfa;
+        }
+
+        .visor {
+            width: 100%;
+            height: 85px;
+            background: #090914;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 32px;
+            overflow: hidden;
+        }
+
+        .botoes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
         }
 
         button {
-            padding: 14px 24px;
-            font-size: 16px;
-            background-color: #26fed7;
-            color: #121417;
+            height: 58px;
             border: none;
-            border-radius: 8px;
-            font-weight: bold;
+            border-radius: 12px;
+            background: #25253b;
+            color: white;
+            font-size: 20px;
             cursor: pointer;
+            transition: 0.2s;
         }
 
-        /* Estilo que será aplicado dentro da janela solta */
-        .janela-conteudo {
-            width: 100%;
-            height: 100vh;
-            background-color: #22252d;
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            box-sizing: border-box;
+        button:hover {
+            background: #41415e;
+            transform: scale(1.04);
         }
+
+        .operador {
+            background: #633bd1;
+        }
+
+        .especial {
+            background: #34344a;
+        }
+
+        .igual {
+            background: #2563eb;
+            grid-column: span 2;
+        }
+
     </style>
 </head>
+
 <body>
 
-    <button id="btnAbrir">Soltar Janela na Tela</button>
+    <div class="calculadora">
 
-    <!-- Conteúdo que vai para dentro da janela solta -->
-    <div id="conteudoApp" class="janela-conteudo" style="display: none;">
-        <!-- Coloque o conteúdo do seu app aqui dentro -->
-        <p>Janela flutuante fora do navegador!</p>
+        <h2>NEXUS CALCULATOR</h2>
+
+        <div class="visor" id="visor">0</div>
+
+        <div class="botoes">
+
+            <button class="especial" onclick="limpar()">C</button>
+            <button class="especial" onclick="apagar()">⌫</button>
+            <button class="especial" onclick="porcentagem()">%</button>
+            <button class="operador" onclick="operar('/')">÷</button>
+
+            <button onclick="adicionar('7')">7</button>
+            <button onclick="adicionar('8')">8</button>
+            <button onclick="adicionar('9')">9</button>
+            <button class="operador" onclick="operar('*')">×</button>
+
+            <button onclick="adicionar('4')">4</button>
+            <button onclick="adicionar('5')">5</button>
+            <button onclick="adicionar('6')">6</button>
+            <button class="operador" onclick="operar('-')">−</button>
+
+            <button onclick="adicionar('1')">1</button>
+            <button onclick="adicionar('2')">2</button>
+            <button onclick="adicionar('3')">3</button>
+            <button class="operador" onclick="operar('+')">+</button>
+
+            <button onclick="adicionar('0')">0</button>
+            <button onclick="adicionar('.')">.</button>
+            <button class="igual" onclick="calcular()">=</button>
+
+        </div>
+
     </div>
 
     <script>
-        const btnAbrir = document.getElementById('btnAbrir');
-        const conteudoApp = document.getElementById('conteudoApp');
 
-        btnAbrir.addEventListener('click', async () => {
-            // Verifica se o navegador suporta Document Picture-in-Picture
-            if (!('documentPictureInPicture' in window)) {
-                alert('Seu navegador não suporta janelas flutuantes externas. Use Chrome ou Edge atualizados.');
-                return;
+        let visor = document.getElementById("visor");
+
+        let atual = "0";
+        let anterior = null;
+        let operador = null;
+        let novoNumero = false;
+
+        function atualizar() {
+            visor.innerText = atual;
+        }
+
+        function adicionar(valor) {
+
+            if (novoNumero) {
+                atual = "0";
+                novoNumero = false;
             }
 
-            // Abre a janela flutuante externa (sem barra de URL ou abas)
-            const janelaExterna = await window.documentPictureInPicture.requestWindow({
-                width: 320,
-                height: 460
-            });
+            if (valor === "." && atual.includes(".")) return;
 
-            // Copia os estilos (CSS) da página principal para a janela externa
-            [...document.styleSheets].forEach((styleSheet) => {
-                try {
-                    const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
-                    const style = document.createElement('style');
-                    style.textContent = cssRules;
-                    janelaExterna.document.head.appendChild(style);
-                } catch (e) {
-                    const link = document.createElement('link');
-                    link.rel = 'stylesheet';
-                    link.href = styleSheet.href;
-                    janelaExterna.document.head.appendChild(link);
-                }
-            });
+            if (atual === "0" && valor !== ".") {
+                atual = valor;
+            } else {
+                atual += valor;
+            }
 
-            // Move o conteúdo para dentro da janela externa
-            janelaExterna.document.body.style.margin = '0';
-            conteudoApp.style.display = 'flex';
-            janelaExterna.document.body.append(conteudoApp);
+            atualizar();
+        }
 
-            // Devolve o conteúdo para a página se o usuário fechar a janelinha
-            janelaExterna.addEventListener('pagehide', () => {
-                conteudoApp.style.display = 'none';
-                document.body.append(conteudoApp);
-            });
+        function limpar() {
+            atual = "0";
+            anterior = null;
+            operador = null;
+            novoNumero = false;
+            atualizar();
+        }
+
+        function apagar() {
+
+            if (novoNumero) return;
+
+            atual = atual.slice(0, -1);
+
+            if (atual === "" || atual === "-") {
+                atual = "0";
+            }
+
+            atualizar();
+        }
+
+        function operar(op) {
+
+            if (operador !== null && !novoNumero) {
+                calcular();
+            }
+
+            anterior = Number(atual);
+            operador = op;
+            novoNumero = true;
+        }
+
+        function calcular() {
+
+            if (operador === null || anterior === null || novoNumero) return;
+
+            let segundo = Number(atual);
+            let resultado;
+
+            switch (operador) {
+
+                case "+":
+                    resultado = anterior + segundo;
+                    break;
+
+                case "-":
+                    resultado = anterior - segundo;
+                    break;
+
+                case "*":
+                    resultado = anterior * segundo;
+                    break;
+
+                case "/":
+                    if (segundo === 0) {
+                        atual = "Erro";
+                        operador = null;
+                        anterior = null;
+                        novoNumero = true;
+                        atualizar();
+                        return;
+                    }
+
+                    resultado = anterior / segundo;
+                    break;
+            }
+
+            atual = String(Number(resultado.toPrecision(12)));
+
+            anterior = null;
+            operador = null;
+            novoNumero = true;
+
+            atualizar();
+        }
+
+        function porcentagem() {
+            atual = String(Number(atual) / 100);
+            atualizar();
+        }
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key >= "0" && event.key <= "9") {
+                adicionar(event.key);
+            }
+
+            if (event.key === ".") adicionar(".");
+
+            if (["+", "-", "*", "/"].includes(event.key)) {
+                operar(event.key);
+            }
+
+            if (event.key === "Enter") calcular();
+
+            if (event.key === "Backspace") apagar();
+
+            if (event.key === "Escape") limpar();
+
         });
+
     </script>
 
 </body>
